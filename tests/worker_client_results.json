@@ -1,0 +1,4 @@
+{
+  "assertions": 19,
+  "scope": "Client lifecycle and worker message protocol using doubles; not external runtime loading."
+}

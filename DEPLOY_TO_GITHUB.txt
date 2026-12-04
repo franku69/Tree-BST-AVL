@@ -1,0 +1,8 @@
+BITBOUND — TREES BST AVL EXPEDITION / STATIC HOSTING
+
+Upload all files and folders to the existing repository root; enable GitHub Pages from the chosen branch and root. No build step.
+Asset query version: treesbstavlperf1
+Service-worker cache: bitbound-trees-bst-avl-v5-full-quality
+The source PDF contains instructor answers; client-side keys remain inspectable. This is not a secure examination system.
+
+Upload the complete new folder, including both optimized Christmas images. The new shell cache is lightweight; use the offline-cache button before class if offline browser use is needed.

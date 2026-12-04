@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "weak device hints and old Eco preference cannot reduce quality",
+    "original full-resolution GIF loads",
+    "start screen uses original GIF",
+    "game starts",
+    "GIF visibly animates during gameplay",
+    "GIF visibly animates while quiz overlay is open",
+    "full quality retained under CPU throttling",
+    "no uncaught browser errors"
+  ],
+  "errors": []
+}

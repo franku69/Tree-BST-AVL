@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="A 30-question Trees, Binary Search Trees (BST) and AVL Trees quiz adventure." />
+  <title>BITBOUND — Trees BST AVL Expedition</title>
+  <link rel="stylesheet" href="style.css?v=treesbstavlquality1" />
+  <link rel="stylesheet" href="vendor/codemirror/editor.css?v=treesbstavlquality1" />
+  <link rel="stylesheet" href="ide-v4.css?v=treesbstavlquality1" />
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <div id="shell">
+    <img id="worldBackdrop" src="assets/Cozy_Christmas_1280x960_Smooth.gif?v=treesbstavlquality1" alt="" aria-hidden="true" decoding="async">
+    <canvas id="game" width="1280" height="720" aria-label="BITBOUND game canvas"></canvas>
+
+    <div id="scanlines"></div>
+    <div id="vignette"></div>
+
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div id="hudWorld" class="hud-chip">WORLD 1/5</div>
+        <div>
+          <div id="hudTitle" class="hud-title">ORDER ORIGIN CAVERNS</div>
+          <div id="hudRunner" class="hud-sub">Pilot: —</div>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div id="questTitle" class="quest-title">Recover the Knowledge Cores</div>
+        <div id="questText" class="quest-text">Cores 0/4</div>
+      </div>
+      <div class="hud-right">
+        <div id="hudHearts" class="hearts"></div>
+        <div class="academic-points" aria-label="Academic points"><span>CLASS POINTS</span><b id="hudAcademicPoints">30/30</b><small id="hudAttemptStatus">2 FREE WRONG ATTEMPTS REMAINING</small><small class="game-score">GAME SCORE: <b id="hudScore">0</b></small></div>
+        <div class="race-timer" aria-label="Race timer"><span>RACE TIMER</span><b id="hudTime">00:00.0</b></div>
+      </div>
+    </header>
+
+    <div id="campaignHud" class="campaign-hud hidden" aria-label="Expedition progress">
+      <div class="campaign-label"><span>TREES BST AVL MASTERY</span><b id="campaignCount">0 / 30</b></div>
+      <div class="campaign-track"><i id="campaignFill"></i></div>
+      <div class="campaign-chain">KNOWLEDGE CHAIN <b id="hudStreak">×0</b></div>
+    </div>
+
+    <div id="hotbar" class="hidden" aria-label="Hotbar">
+      <button id="weaponSlot" class="slot selected" data-slot="0" title="Press 1 to select. Press Q to cycle collected weapons."><span class="key">1</span><span id="weaponIcon" class="slot-icon blade">✦</span><span><b id="weaponName">Data Blade</b><small id="weaponCount">1 weapon • Q cycle</small></span></button>
+      <button id="powerSlot" class="slot power-slot" data-slot="1" title="Press 2 to select your Concept Power. Press K to cast instantly without changing your equipped weapon."><span class="key">2</span><span class="power-emblem"><span id="powerIcon" class="slot-icon power">01</span></span><span class="power-copy"><b id="powerName">Concept Power</b><small id="powerStatus">READY • 0/4 XP</small></span><span id="powerLevelBadge" class="power-level-badge">LV 1</span><span class="power-cooldown-track"><span id="powerCooldownFill" class="power-cooldown-fill"></span></span></button>
+      <button class="slot" data-slot="2"><span class="key">3</span><span class="slot-icon torch">♨</span><span>Torches <b id="torchCount">6</b></span></button>
+      <button class="slot" data-slot="3"><span class="key">4</span><span class="slot-icon guide">▤</span><span>Field Guide</span></button>
+    </div>
+
+    <div id="petHud" class="pet-hud hidden" aria-label="Selected Trees BST AVL companion">
+      <span id="petHudIcon">[0]</span><span><b id="petHudName">Recursion Fox</b><small id="petHudPerk">Loot Magnet</small></span>
+    </div>
+
+    <div id="interactPrompt" class="interact hidden"><span class="kbd">E</span><span id="interactText">INTERACT</span></div>
+    <div id="toast" class="toast"></div>
+    <div id="rewardBanner" class="reward-banner" role="status" aria-live="polite">
+      <small>SYSTEM SYNC</small><b id="rewardTitle">KNOWLEDGE CORE RESTORED</b><span id="rewardMeta">QUESTION 1 / 30 • CHAIN ×1</span>
+    </div>
+    <div id="bossBar" class="bossbar hidden"><div class="boss-name" id="bossName">Logic Warden</div><div class="boss-track"><div id="bossFill"></div></div></div>
+    <div id="mobilityHud" class="mobility-hud hidden" aria-label="Boss mobility controls">
+      <span><kbd>SHIFT</kbd> DASH <b id="dashStatus">READY</b></span>
+      <span><kbd>SPACE×2</kbd> DOUBLE JUMP <b id="airJumpStatus">READY</b></span>
+      <span><kbd>S</kbd> FAST-FALL / DROP</span>
+    </div>
+    <div id="audioPanel" class="audio-panel" aria-label="Audio controls">
+      <button id="musicToggle" type="button" title="Toggle background music (M)">♫ MUSIC ON</button>
+      <button id="sfxToggle" type="button" title="Toggle sound effects (N)">✦ SFX ON</button>
+    </div>
+
+    <aside id="missionCompass" class="mission-compass hidden" aria-label="Mission guide">
+      <div class="mission-guide-head"><span>MISSION GPS</span><b id="objectiveDirection">→</b></div>
+      <div id="objectiveTitle" class="objective-title">Find Knowledge Shrine 1</div>
+      <div id="objectiveAction" class="objective-action">Walk right and press E at the glowing shrine.</div>
+      <div class="route-track" id="routeTrack">
+        <span class="route-line"></span>
+        <span class="route-node spawn" data-route="spawn">S</span>
+        <span class="route-node" data-route="shrine0">1</span>
+        <span class="route-node" data-route="shrine1">2</span>
+        <span class="route-node" data-route="shrine2">3</span>
+        <span class="route-node" data-route="shrine3">4</span>
+        <span class="route-node terminal" data-route="terminal">T</span>
+        <span class="route-node boss" data-route="boss">B</span>
+        <span class="route-node portal" data-route="portal">P</span>
+        <span id="routePlayer" class="route-player">▼</span>
+      </div>
+      <div class="mission-guide-foot"><span id="objectiveDistance">0 tiles away</span><span>H = full help</span></div>
+    </aside>
+
+    <div id="respawnBanner" class="respawn-banner hidden">
+      <b id="respawnBannerTitle">RESPAWNED</b>
+      <span id="respawnBannerText">Follow the gold objective beacon.</span>
+    </div>
+
+    <section id="startScreen" class="overlay show start-bg">
+      <div class="start-card pixel-panel">
+        <div class="eyebrow">TREES • BST • AVL • ASSESSMENT</div>
+        <h1>BITBOUND</h1>
+        <h2>TREES BST AVL EXPEDITION</h2>
+        <p class="lead">Restore five corrupted worlds. Answer 30 questions about trees, binary search trees and AVL trees, and defeat the guardians.</p>
+        <div class="sorting-metrics"><div><b>30</b><span>MULTIPLE CHOICE</span></div><div><b>00</b><span>CODING TASKS</span></div><div><b>05</b><span>WORLDS TO RESTORE</span></div></div>
+        <div class="algorithm-strip"><span><i>01</i> TREES</span><span><i>02</i> TRAVERSAL</span><span><i>03</i> BST</span><span><i>04</i> AVL</span></div>
+        <div class="quiz-flow-note" id="quizFlowNote">
+          <b>ONE QUIZ · ALL 30 QUESTIONS REQUIRED</b>
+          <p>Questions 1–30 are multiple choice. Choose the best answer at each shrine and terminal. No coding is required.</p>
+        </div>
+        <details class="briefing protocol-details"><summary>EXPEDITION PROTOCOL &amp; SCORING</summary>
+          <span>Enter your <strong>team name</strong> and start the expedition. One shared setup is enough for the whole class group.</span>
+          <span>Each world has 4 Knowledge Shrines, then 1–3 terminal questions answered one at a time, followed by its boss and portal.</span>
+          <span><strong>ASSESSMENT COVERAGE:</strong> All 30 questions follow the supplied Trees BST AVL assessment in order, with the original choices and answer key.</span>
+          <span><strong>30-POINT RULE:</strong> Start with 30/30 class points. The first two wrong submissions across the entire campaign are free. Each additional wrong submission deducts 1 point. Terminal questions are submitted one at a time. Only wrong answer submissions count toward the penalty.</span>
+          <span><strong>ANSWER FORMAT:</strong> Select one of four options. Terminal questions require pressing SUBMIT ANSWER.</span>
+          <span><strong>SESSION:</strong> The race timer starts on entry to World 1 and continues while answering. Campaign progress is kept only in this tab; refreshing starts over.</span>
+        </details>
+        <div class="setup-heading"><span>QUIZ SETUP</span><small>One group · 30 assessment items</small></div>
+
+        <div class="team-grid single-team-grid">
+          <label>Team Name<input id="teamName" maxlength="28" placeholder="e.g. Stack Smashers" autocomplete="off"></label>
+          <div class="setup-showcase" aria-label="Cozy Christmas showcase">
+            <img src="assets/Cozy_Christmas_1280x960_Smooth.gif?v=treesbstavlquality1" alt="Cozy Christmas snowy pixel-art village with gentle snowfall" loading="eager">
+          </div>
+        </div>
+
+        <section class="character-creator" aria-label="Character creator">
+          <div class="creator-preview-wrap">
+            <div class="creator-kicker">CREATE YOUR EXPLORER</div>
+            <canvas id="characterPreview" width="180" height="220" aria-label="Character preview"></canvas>
+            <button id="randomizeCharacter" type="button" class="secondary-btn mini-btn">RANDOMIZE</button>
+          </div>
+          <div class="creator-controls">
+            <label class="creator-select">Hair Style
+              <select id="hairStyle">
+                <option value="short">Short</option>
+                <option value="spiky">Spiky</option>
+                <option value="long">Long</option>
+                <option value="messy">Messy</option>
+                <option value="mohawk">Mohawk</option>
+                <option value="ponytail">Ponytail</option>
+              </select>
+            </label>
+            <div class="creator-row"><span>Skin</span><div id="skinSwatches" class="swatches"></div></div>
+            <div class="creator-row"><span>Hair</span><div id="hairSwatches" class="swatches"></div></div>
+            <div class="creator-row"><span>Eyes</span><div id="eyeSwatches" class="swatches"></div></div>
+            <label class="creator-select">Clothing Style
+              <select id="outfitStyle">
+                <option value="armor">Explorer Armor</option>
+                <option value="hoodie">Hoodie</option>
+                <option value="scout">Field Scout</option>
+                <option value="tech">Tech Suit</option>
+                <option value="casual">Casual</option>
+              </select>
+            </label>
+            <div class="creator-row"><span>Clothing</span><div id="outfitSwatches" class="swatches"></div></div>
+            <div class="creator-row"><span>Accent</span><div id="accentSwatches" class="swatches"></div></div>
+            <p class="creator-note">Your customized explorer is used for this one group session only.</p>
+          </div>
+        </section>
+
+        <section class="pet-picker" aria-label="Choose a Trees BST AVL companion">
+          <div class="pet-picker-head"><span>CHOOSE YOUR COMPANION</span><small>Choose one companion perk. Reindeer: press R to ride for 10 seconds.</small></div>
+          <div class="pet-grid">
+            <button type="button" class="pet-option selected" data-pet="index_fox" aria-pressed="true">
+              <canvas id="petPreview-index_fox" width="72" height="64" aria-hidden="true"></canvas><span><b>Recursion Fox</b><small>MIN Loot Magnet</small></span>
+            </button>
+            <button type="button" class="pet-option" data-pet="append_slime" aria-pressed="false">
+              <canvas id="petPreview-append_slime" width="72" height="64" aria-hidden="true"></canvas><span><b>Set Slime</b><small>SWAP Faster Recovery</small></span>
+            </button>
+            <button type="button" class="pet-option" data-pet="slice_owl" aria-pressed="false">
+              <canvas id="petPreview-slice_owl" width="72" height="64" aria-hidden="true"></canvas><span><b>Tuple Owl</b><small>SHIFT Quicker Dash</small></span>
+            </button>
+            <button type="button" class="pet-option" data-pet="sort_bot" aria-pressed="false">
+              <canvas id="petPreview-sort_bot" width="72" height="64" aria-hidden="true"></canvas><span><b>Dictionary Bot</b><small>SRT Faster Attacks</small></span>
+            </button>
+            <button type="button" class="pet-option" data-pet="reindeer" aria-pressed="false">
+              <canvas id="petPreview-reindeer" width="72" height="64" aria-hidden="true"></canvas><span><b>Christmas Reindeer</b><small>R • Ride 10s • +60% speed</small></span>
+            </button>
+          </div>
+        </section>
+
+        <div class="start-actions">
+          <button id="startBtn" class="big-btn">BEGIN QUIZ</button>
+        </div>
+        <div id="startError" class="error-text"></div>
+        <div class="build-version">TREES BST AVL · FULL QUALITY EDITION · 30 MCQs</div>
+        <div id="performanceMode" class="performance-mode" aria-live="polite">PERFORMANCE MODE: FULL QUALITY (60 FPS target)</div>
+        <button type="button" id="prepareOfflineBtn" class="secondary-btn offline-prepare">PREPARE FULL OFFLINE CACHE</button><p id="offlineStatus" class="small-note" aria-live="polite">Optional for offline browser use; not needed when running the extracted local game.</p>
+        <div class="tiny-controls">A/D move • SPACE / SPACE×2 jump • SHIFT dash • S fast-fall/drop • J attack • 2/K Concept Power • Q weapons • R reindeer ride • E interact • C guide • H help • M music • N SFX</div>
+      </div>
+    </section>
+
+    <section id="worldIntro" class="overlay">
+      <div class="intro-card pixel-panel">
+        <div id="introNumber" class="eyebrow">WORLD 1 / 5</div>
+        <h2 id="introTitle">TREE FOUNDATIONS</h2>
+        <p id="introSubtitle">Nodes • Edges • Depth • BFS</p>
+        <div class="runner-card"><span>GROUP RUNNER</span><b id="introRunner">Explorer</b></div>
+        <p id="introMission" class="intro-mission"></p>
+        <div class="world-route-card">
+          <b>WHAT YOUR TEAM DOES</b>
+          <div>SPAWN → SHRINE 1 → SHRINE 2 → SHRINE 3 → SHRINE 4 → BOSS QUIZ → BOSS → PORTAL</div>
+          <span id="introNavigationTip">Follow the gold beacon and Mission GPS. Press E when you reach a glowing objective.</span>
+        </div>
+        <button id="introBtn" class="big-btn">START WORLD • FOLLOW THE GOLD BEACON →</button>
+      </div>
+    </section>
+
+    <section id="puzzleOverlay" class="overlay">
+      <div class="modal pixel-panel wide">
+        <button class="close-x" id="puzzleClose" aria-label="Close">×</button>
+        <div class="eyebrow" id="puzzleEyebrow">KNOWLEDGE SHRINE</div>
+        <h2 id="puzzleTitle">Puzzle</h2>
+        <div id="puzzleLesson" class="lesson-box"></div>
+        <div id="puzzleQuestion" class="question-box"></div>
+        <div id="puzzleOptions" class="options"></div>
+        <div id="puzzleFeedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <section id="assessmentOverlay" class="overlay">
+      <div class="modal pixel-panel assessment-modal">
+        <button class="close-x" id="assessmentClose" aria-label="Close">×</button>
+        <div class="assessment-head">
+          <div>
+            <div class="eyebrow">TREES BST AVL ASSESSMENT TERMINAL</div>
+            <h2 id="assessmentTitle">Problem 1</h2>
+          </div>
+          <div class="terminal-status">CORE LINK <span>ONLINE</span></div>
+        </div>
+        <div id="assessmentBody" class="assessment-body"></div>
+        <div id="assessmentFeedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <section id="guideOverlay" class="overlay">
+      <div class="modal pixel-panel guide-modal">
+        <button class="close-x" id="guideClose" aria-label="Close">×</button>
+        <div class="eyebrow">TREES BST AVL FIELD GUIDE</div>
+        <div class="guide-head">
+          <h2 id="guideWorld">Tree Foundations</h2>
+          <div class="guide-tabs" id="guideTabs"></div>
+        </div>
+        <div id="guideContent" class="guide-content"></div>
+        <div class="guide-note">Use these Trees BST AVL reminders when your team gets stuck. All 30 multiple-choice questions follow the supplied Trees BST AVL assessment.</div>
+      </div>
+    </section>
+
+    <section id="helpOverlay" class="overlay">
+      <div class="modal pixel-panel help-modal">
+        <button class="close-x" id="helpClose" aria-label="Close">×</button>
+        <div class="eyebrow">CONTROLS & RULES</div>
+        <h2>HOW TO PLAY</h2>
+        <div class="help-grid">
+          <div><kbd>A</kbd><kbd>D</kbd><b>Move</b><span>Explore the world horizontally.</span></div>
+          <div><kbd>SPACE</kbd><b>Jump / Double Jump</b><span>Press SPACE again in the air for one extra jump. Use it to clear shockwaves and reach high platforms.</span></div>
+          <div><kbd>SHIFT</kbd><b>Dash / Dodge</b><span>Burst left or right with brief invulnerability. Dash through a boss charge or escape contact range.</span></div>
+          <div><kbd>S</kbd><b>Fast-Fall / Drop</b><span>Hold S in the air to descend quickly. Press S while standing on a battle platform to drop through it.</span></div>
+          <div><kbd>J</kbd><b>Attack</b><span>Use your currently equipped weapon against corrupt creatures.</span></div>
+          <div><kbd>E</kbd><b>Interact</b><span>Use shrines, terminals, chests, and portals.</span></div>
+          <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><b>Hotbar</b><span>Weapon, Concept Power, torch, guide.</span></div>
+          <div><kbd>R</kbd><b>Ride Reindeer</b><span>With the Christmas Reindeer selected, ride for 10 seconds at +60% running speed. Recover for 20 active gameplay seconds afterward.</span></div>
+          <div><kbd>Q</kbd><b>Cycle Weapons</b><span>Switch between weapons your team has collected from enemy and boss drops.</span></div>
+          <div><kbd>2</kbd><kbd>K</kbd><b>Concept Power</b><span>Every team receives one power from the 15-skill Python concept pool. Press 2 then click, or press K to cast instantly while keeping your current weapon equipped. It upgrades when you defeat mobs and bosses.</span></div>
+          <div><kbd>MOUSE</kbd><b>Use selected slot</b><span>Weapon attacks, Concept Power casts, and Torches place with left click.</span></div>
+          <div><kbd>C</kbd><b>Guide</b><span>Open the Trees BST AVL field guide for the current world.</span></div>
+          <div><kbd>GPS</kbd><b>Gold Beacon</b><span>The right-side Mission GPS and gold world beacon always point to the next required objective.</span></div>
+          <div><kbd>ESC</kbd><b>Pause / close</b><span>Close menus. Campaign progress stays in this tab only. Refreshing starts over.</span></div>
+        </div>
+        <p class="help-tip">Boss strategy: use the arena platforms for high ground and projectile cover. Dash through telegraphed charges, double-jump over ground shockwaves, fast-fall to change direction, and choose melee or ranged weapons based on your position.</p>
+        <p class="help-tip">Group rule: use one shared team setup, then collaborate on every question during the full run.</p>
+        <div class="rescue-box"><b>LOST OR PHYSICALLY STUCK?</b><span>This does not solve anything for you. It only returns the explorer to the latest safe checkpoint and shows the next objective again.</span><button id="unstuckBtn" class="secondary-btn">RETURN TO CHECKPOINT • NO SCORE PENALTY</button></div>
+      </div>
+    </section>
+
+    <section id="deathOverlay" class="overlay">
+      <div class="modal pixel-panel death-modal">
+        <div class="eyebrow">SIGNAL LOST</div>
+        <h2>THE EXPLORER WAS CORRUPTED</h2>
+        <p class="death-loss">The team loses 30 game-score points, but deaths do not reduce the 30 class points. Solved Knowledge Cores and assessment progress are kept.</p>
+        <div class="respawn-plan">
+          <div><span>YOU WILL RESPAWN AT</span><b id="deathCheckpoint">World Start</b></div>
+          <div><span>YOUR NEXT OBJECTIVE</span><b id="deathNextObjective">Knowledge Shrine 1</b></div>
+          <div><span>WHEN YOU RESPAWN</span><b id="deathInstruction">Follow the gold arrow.</b></div>
+        </div>
+        <p class="death-tip">You receive 3 seconds of spawn protection. If you died during a boss fight, remaining boss health is kept while you return safely.</p>
+        <button id="respawnBtn" class="big-btn">RESPAWN</button>
+      </div>
+    </section>
+
+    <section id="finalOverlay" class="overlay">
+      <div class="modal pixel-panel final-modal final-quiz-complete">
+        <div class="eyebrow">CS111 • ARTIFICIAL INTELLIGENCE • COMPUTATION</div>
+        <h1>QUIZ COMPLETE</h1>
+        <p class="final-complete-message">Your group has completed all 30 multiple-choice questions.</p>
+        <div class="final-race-summary">
+          <div class="final-team-card"><span>TEAM</span><b id="reportTeam"></b></div>
+          <div class="final-points-card"><span>FINAL CLASS POINTS</span><b id="reportAcademicPoints">30/30</b><small id="reportWrongAttempts">0 wrong submissions • 0 point deductions</small></div>
+          <div class="final-time-card"><span>OFFICIAL COMPLETION TIME</span><b id="reportTime"></b></div>
+          <div class="final-rank-card"><span>EXPEDITION RANK</span><b id="reportRank">S</b><small id="reportBestChain">BEST KNOWLEDGE CHAIN ×0</small></div>
+        </div>
+        <p class="final-show-note">Show this screen to your instructor before leaving the session.</p><button type="button" id="exportReportBtn" class="big-btn">EXPORT SESSION REPORT</button>
+      </div>
+    </section>
+
+
+    <div id="touchControls" class="touch-controls" aria-label="Touch game controls"><div><button data-control="a" aria-label="Move left">◀</button><button data-control="d" aria-label="Move right">▶</button></div><div><button data-control="dash">DASH</button><button data-control="jump">JUMP</button><button data-control="attack">HIT</button><button data-control="interact">E</button><button id="rideTouch" data-control="ride" hidden>RIDE</button></div></div>
+
+    <section id="instructorOverlay" class="overlay">
+      <div class="modal pixel-panel instructor-modal">
+        <button class="close-x" id="instructorClose">×</button>
+        <div class="eyebrow">INSTRUCTOR PANEL</div>
+        <h2>BITBOUND CONTROL ROOM</h2>
+        <p class="small-note">Hidden shortcut: Ctrl + Shift + 9. Do not show this panel during the activity.</p>
+        <div class="instructor-actions">
+          <button id="healBtn" class="secondary-btn">HEAL TEAM</button>
+          <button id="coresBtn" class="secondary-btn">GRANT 4 CORES</button>
+          <button id="assessmentBtn" class="secondary-btn">OPEN BOSS QUIZ</button>
+          <button id="bossBtn" class="secondary-btn">SPAWN / DEFEAT BOSS</button>
+          <button id="nextBtn" class="secondary-btn">NEXT WORLD</button>
+          <button id="clearSaveBtn" class="danger-btn">CLEAR SAVE</button>
+        </div>
+        <div id="answerKey" class="answer-key"></div>
+      </div>
+    </section>
+
+  </div>
+  <script src="core.js?v=treesbstavlquality1"></script>
+  <script src="questions.js?v=treesbstavlquality1"></script>
+  <script src="vendor/codemirror/editor.js?v=treesbstavlquality1"></script>
+  <script src="python-worker.js?v=treesbstavlquality1"></script>
+  <script src="python-client.js?v=treesbstavlquality1"></script>
+  <script src="python-ide.js?v=treesbstavlquality1"></script>
+  <script src="game.js?v=treesbstavlquality1"></script>
+</body>
+</html>

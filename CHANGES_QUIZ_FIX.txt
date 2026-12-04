@@ -1,0 +1,1 @@
+Replaced the live AI assessment with 30 MCQs from the supplied Trees BST AVL final PDF. Preserved five-world route, shrines, terminal gates, scoring, boss identities, combat and runtime. Updated field guides, labels, source metadata and cache version. All diagrams and code references are bundled locally.

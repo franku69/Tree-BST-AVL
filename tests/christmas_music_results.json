@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "no autoplay before starting",
+    "three-song MP3 playing, loop enabled, Web Audio connected",
+    "normal gain 0.14",
+    "boss transition does not restart music",
+    "world transition does not restart music",
+    "quiz/menu ducking gain 0.065",
+    "M mutes and pauses music",
+    "M resumes same position",
+    "N toggles SFX independently",
+    "continuous playback through crossfade at 235.3s",
+    "continuous playback through crossfade at 431.1s",
+    "three-song soundtrack loops at end",
+    "stopMusic pauses track",
+    "no uncaught JS errors"
+  ],
+  "errors": [],
+  "scope": "Chromium headless, inlined assets (HTTP blocked by environment), test-only hooks for transitions and actual media playback clock; audio output muted in test runner."
+}

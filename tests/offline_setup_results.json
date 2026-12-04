@@ -1,0 +1,13 @@
+{
+  "assertions": 7,
+  "checks": [
+    "incorrect archive checksum is rejected",
+    "checksum failure installs no files",
+    "verified synthetic archive installs expected assets",
+    "completed setup is recognized",
+    "only whitelisted basenames are installed",
+    "prepared installations skip downloading",
+    "missing runtime binary requires setup again"
+  ],
+  "scope": "Installer with synthetic archive/network doubles; official runtime download and browser loading are not tested."
+}

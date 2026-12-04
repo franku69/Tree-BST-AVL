@@ -1,0 +1,49 @@
+{
+  "checks": [
+    "standard initial canvas resolution",
+    "low backing canvas and transform",
+    "low identical logical viewport, combat caps and physics step",
+    "eco backing canvas and transform",
+    "eco identical logical viewport, combat caps and physics step",
+    "standard backing canvas and transform",
+    "standard identical logical viewport, combat caps and physics step",
+    "setup uses still image",
+    "standard animation loads during gameplay",
+    "pause replaces animated background with still",
+    "live quality switch survives pause and uses still during gameplay",
+    "pointer center maps to same logical position with letterboxing",
+    "same 60-step movement in all three modes",
+    "sustained missed frame deadlines trigger Auto downgrade even with low measured JS cost",
+    "second sustained slowdown triggers Eco",
+    "selected profile persisted",
+    "no uncaught JavaScript errors"
+  ],
+  "errors": [],
+  "samples": [
+    {
+      "frames": 207,
+      "wallMs": 3507.5999999998603,
+      "simSeconds": 3.499999999999988,
+      "drawMedianMs": 1.5,
+      "mode": "standard",
+      "sampleFps": 59.0
+    },
+    {
+      "frames": 106,
+      "wallMs": 3514.1999999999534,
+      "simSeconds": 3.500000000000095,
+      "drawMedianMs": 1.2000000001862645,
+      "mode": "low",
+      "sampleFps": 30.2
+    },
+    {
+      "frames": 85,
+      "wallMs": 3520.1999999999534,
+      "simSeconds": 3.500000000000174,
+      "drawMedianMs": 1.1999999999534339,
+      "mode": "eco",
+      "sampleFps": 24.1
+    }
+  ],
+  "scope": "Headless Chromium, inlined local assets, 4x CPU throttling, 3.5-second idle-spawn samples; not a GPU, real hardware, network, or full playthrough benchmark."
+}

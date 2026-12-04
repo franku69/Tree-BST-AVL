@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const env={window:{}};vm.createContext(env);vm.runInContext(fs.readFileSync(path.join(root,'questions.js'),'utf8'),env);
+const questions=env.window.BitboundQuestions;
+assert.equal(questions.validate(),true);
+assert.equal(questions.bank.length,30);
+assert.ok(questions.bank.every(q=>q.type==='choice'&&q.opts.length===4));
+assert.equal(questions.worldIds.flat().join(','),questions.bank.map(x=>x.id).join(','));
+assert.deepEqual(Array.from(questions.worldIds,ids=>ids.length),[7,6,6,6,5]);
+assert.equal(questions.bank.map(x=>'ABCD'[x.a]).join(''),'BDACBDACBDACCBDACBDABDCABDACBA');
+for(const m of html.matchAll(/<script src="([^"?]+)/g))assert.ok(fs.existsSync(path.join(root,m[1])),m[1]);
+for(const id of ['quizFlowNote','startBtn','puzzleOverlay','assessmentOverlay','exportReportBtn'])assert.ok(html.includes(`id="${id}"`));
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length,'Duplicate HTML ids');
+assert.ok(html.includes('30</b><span>MULTIPLE CHOICE'));assert.ok(html.includes('00</b><span>CODING TASKS'));
+const source=JSON.parse(fs.readFileSync(path.join(root,'source','assessment-data.json'),'utf8'));
+assert.equal(JSON.stringify(source.questions),JSON.stringify(questions.bank));
+assert.equal(JSON.stringify(source.worldIds),JSON.stringify(questions.worldIds));
+assert.equal(source.multipleChoice,30);assert.equal(source.codingQuestions,0);
+assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'source',source.source))).digest('hex'),source.sourceSha256);
+for(const f of ['python-client.js','python-worker.js','python-ide.js','game.js','sw.js'])new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});
+const game=fs.readFileSync(path.join(root,'game.js'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+assert.ok(!game.includes('__quizTest'));assert.ok(game.includes('completedQuestionCount()!==QUESTIONS.bank.length'));
+for(const q of questions.bank){if(q.reference){assert.ok(fs.existsSync(path.join(root,q.reference.src)));assert.ok(sw.includes(q.reference.src));}}
+assert.ok(questions.get('q11').referenceCode.includes('preorder(node.left)'));assert.ok(questions.get('q19').referenceCode.includes('while root.left is not None'));assert.ok(questions.get('q19').reference);
+console.log('PASS: 30 MCQs, exact answer key, routes, source hash, images, tables, HTML IDs and JavaScript syntax.');

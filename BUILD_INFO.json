@@ -1,0 +1,137 @@
+{
+  "build": "trees-bst-avl-v1",
+  "displayName": "TREES BST AVL \u00b7 FULL QUALITY EDITION \u00b7 30 MCQs",
+  "baseArchive": "AI-Computation-main.zip",
+  "baseArchiveSHA256": "82d486d769e56d13c5e894bc29722d0cd7f41c803c989824b82b029308be7b90",
+  "multipleChoice": 30,
+  "requiredCoding": 0,
+  "codingResponse": "not-required",
+  "topicRoute": [
+    [
+      "q01",
+      "q02",
+      "q03",
+      "q04",
+      "q05",
+      "q06",
+      "q07"
+    ],
+    [
+      "q08",
+      "q09",
+      "q10",
+      "q11",
+      "q12",
+      "q13"
+    ],
+    [
+      "q14",
+      "q15",
+      "q16",
+      "q17",
+      "q18",
+      "q19"
+    ],
+    [
+      "q20",
+      "q21",
+      "q22",
+      "q23",
+      "q24",
+      "q25"
+    ],
+    [
+      "q26",
+      "q27",
+      "q28",
+      "q29",
+      "q30"
+    ]
+  ],
+  "grading": "Existing local multiple-choice answer checker",
+  "runtime": {
+    "name": "Pyodide / CPython",
+    "version": "0.28.3",
+    "binariesBundled": true,
+    "editor": "CodeMirror 5.58.3 (bundled)"
+  },
+  "nativeGraderAssertions": 22,
+  "pyodideIntegrationChecks": 5,
+  "workerProtocolAssertions": 19,
+  "offlineInstallerAssertions": 7,
+  "browserUITests": "35 current Chromium UI checks passed; 30 MCQs, 20 diagram references, both code snippets, all gates and scoring; test hooks bypass traversal/combat",
+  "limitations": [
+    "Live HTTP/HTTPS service-worker migration and deployment not tested.",
+    "Manual full combat/traversal and mobile hardware not tested.",
+    "Client-side answer keys are inspectable."
+  ],
+  "version": "trees-bst-avl-v4-performance",
+  "notes": "Trees assessment content replacement; winter combat, Christmas GIF, music and existing game mechanics retained. Three-track soundtrack added with pre-rendered crossfades; game mechanics unchanged.",
+  "christmasAsset": {
+    "sha256": "0559b6419f02b7ef2949f39dbcdd0ccb271adc6544b88589faf55e8d9d74c4af",
+    "width": 1280,
+    "height": 960,
+    "frames": 200,
+    "frameDurationMs": 50,
+    "loopDurationMs": 10000,
+    "loop": "infinite"
+  },
+  "winterCombatTests": "23 current Chromium checks passed; inlined assets and test-only hooks",
+  "backgroundMusic": {
+    "file": "assets/christmas-playlist.mp3",
+    "sha256": "3e474f14a960ae8a8f541a6cd092124afdfe59d6a0c9de5c204fe5f1d15ae788",
+    "durationSeconds": 692.428,
+    "gain": 0.14,
+    "duckedGain": 0.065,
+    "masterGain": 0.9,
+    "loop": true,
+    "decodedDurationSeconds": 692.4,
+    "integratedLUFS": -17.3,
+    "truePeakDBTP": -1.8,
+    "crossfadeSeconds": 2.5,
+    "tracks": [
+      {
+        "title": "All I Want for Christmas Is You",
+        "original": "assets/christmas-bgm.mp3",
+        "startSeconds": 0,
+        "endSeconds": 237.8,
+        "gainDB": -4.9
+      },
+      {
+        "title": "Isn't She Lovely",
+        "original": "assets/isnt-she-lovely.mp3",
+        "startSeconds": 235.3,
+        "endSeconds": 433.6,
+        "gainDB": -2.9
+      },
+      {
+        "title": "Last Christmas",
+        "original": "assets/last-christmas.mp3",
+        "startSeconds": 431.1,
+        "endSeconds": 692.4,
+        "gainDB": -0.2
+      }
+    ]
+  },
+  "musicTests": "14 current Chromium playback checks passed; 4 cached byte-range unit checks passed; audio output muted and assets inlined in browser test",
+  "sourcePDF": "Trees_BST_AVL_30_Item_Examination_final.pdf",
+  "sourcePDFSHA256": "ec83a428597898ffb41eb9db85d03a40ed15081a350a6290ee588ef93b96d092",
+  "performanceBaseSHA256": "b87d40853032bbbd2f0043e98ce2af106017ba2906bb253317e5adbc5de640fc",
+  "performance": {
+    "canvas": [
+      1280,
+      720
+    ],
+    "targetFps": 60,
+    "physicsHz": 60,
+    "originalGif": [
+      1280,
+      960,
+      200
+    ],
+    "qualityDowngrades": false,
+    "fullQualityBrowserChecks": 8,
+    "offlinePreparation": "Mocked cache/network tested; live service worker unverified",
+    "performanceBenchmark": "No comparative full-quality FPS benchmark; physical hardware not tested"
+  }
+}

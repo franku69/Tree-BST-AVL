@@ -1,0 +1,84 @@
+{
+  "questions": [
+    {
+      "id": "q27",
+      "type": "code",
+      "number": 27,
+      "topic": "Recursion",
+      "q": "Write a recursive function called factorial(n). It should return 1 when n == 0; otherwise, it should return n * factorial(n - 1). Show that factorial(5) returns 120. Assume n is a non-negative integer.",
+      "starter": "def factorial(n):\n    # Add a base case and a recursive case.\n    pass\n\nprint(factorial(5))",
+      "solution": "def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))",
+      "functionName": "factorial",
+      "sampleInput": 5,
+      "expectedOutput": "120",
+      "feedback": "Use a base case at n == 0 and recursively call factorial(n - 1). factorial(5) should return 120.",
+      "sourcePage": 4,
+      "validator": "factorial-recursive",
+      "fileName": "factorial"
+    },
+    {
+      "id": "q28",
+      "type": "code",
+      "number": 28,
+      "topic": "Tuples",
+      "q": "Given the tuple below, write code to print the last item, the first three items using a slice, and the sum of all values. Do not change the tuple.",
+      "starter": "numbers = (10, 20, 30, 40, 50)\n\n# Print the last item, the first three items, and the sum.",
+      "solution": "numbers = (10, 20, 30, 40, 50)\nprint(numbers[-1])\nprint(numbers[:3])\nprint(sum(numbers))",
+      "functionName": "tuple_operations",
+      "sampleInput": [
+        10,
+        20,
+        30,
+        40,
+        50
+      ],
+      "expectedOutput": "50\n(10, 20, 30)\n150",
+      "feedback": "Keep numbers as a tuple. Print numbers[-1], numbers[:3], and sum(numbers).",
+      "sourcePage": 4,
+      "validator": "tuple-operations",
+      "fileName": "tuple_operations"
+    },
+    {
+      "id": "q29",
+      "type": "code",
+      "number": 29,
+      "topic": "Sets",
+      "q": "Given the list below, write code to convert it to a set, add 5, remove 1, print how many values remain, and check whether 3 is in the set. Do not rely on the set display order.",
+      "starter": "values = [1, 2, 2, 3, 4, 4]\n\n# Convert to a set, add 5, remove 1, then print the count and membership check.",
+      "solution": "values = [1, 2, 2, 3, 4, 4]\nunique_values = set(values)\nunique_values.add(5)\nunique_values.remove(1)\nprint(unique_values)\nprint(len(unique_values))\nprint(3 in unique_values)",
+      "functionName": "set_operations",
+      "sampleInput": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        4
+      ],
+      "expectedOutput": "4 values; 3 is present",
+      "feedback": "Convert values to a set, add 5, remove 1, print the set size, and print whether 3 is present.",
+      "sourcePage": 4,
+      "validator": "set-operations",
+      "fileName": "set_operations"
+    },
+    {
+      "id": "q30",
+      "type": "code",
+      "number": 30,
+      "topic": "Dictionaries",
+      "q": "Start with this dictionary. Write code to add \"ID03\": \"Mia\", change \"ID01\" to \"John Smith\", remove \"ID02\" using pop(), and safely look up \"ID04\" using get(). Print the lookup result and the final number of records.",
+      "starter": "students = {\"ID01\": \"John\", \"ID02\": \"Peter\"}\n\n# Add and update records, remove ID02 with pop(), then use get() for ID04.\n# Print the lookup result and final record count.",
+      "solution": "students = {\"ID01\": \"John\", \"ID02\": \"Peter\"}\nstudents[\"ID03\"] = \"Mia\"\nstudents[\"ID01\"] = \"John Smith\"\nstudents.pop(\"ID02\")\nmissing_student = students.get(\"ID04\")\nprint(missing_student)\nprint(len(students))",
+      "functionName": "dictionary_updates",
+      "sampleInput": {
+        "ID01": "John",
+        "ID02": "Peter"
+      },
+      "expectedOutput": "None\n2",
+      "feedback": "The final dictionary should contain ID01: John Smith and ID03: Mia. get(\"ID04\") prints None, and the final record count is 2.",
+      "sourcePage": 4,
+      "validator": "dictionary-updates",
+      "fileName": "dictionary_updates"
+    }
+  ]
+}

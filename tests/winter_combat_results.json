@@ -1,0 +1,29 @@
+{
+  "checks": [
+    "reindeer selection present",
+    "reindeer selected through real setup",
+    "world 1 contains two snowmen and two snow golems",
+    "world 2 contains two snowmen and two snow golems",
+    "world 3 contains two snowmen and two snow golems",
+    "world 4 contains two snowmen and two snow golems",
+    "world 5 contains two snowmen and two snow golems",
+    "snowman fires aimed snowball",
+    "golem telegraphs and delivers two-heart melee hit",
+    "R activates 10-second ride",
+    "actual running speed boosted by approximately 60% (3.28 -> 5.27)",
+    "ride expires after 600 simulation steps; cooldown blocks immediate repeat",
+    "ride available after 20-second recovery",
+    "world transition cancels active ride without bypassing recovery",
+    "world 4 boss name, larger sprite and unchanged HP",
+    "world 4 themed projectile volley",
+    "world 4 special attack cycle runs",
+    "world 4 boss defeat unlocks existing progression",
+    "world 5 boss name, larger sprite and unchanged HP",
+    "world 5 themed projectile volley",
+    "world 5 special attack cycle runs",
+    "world 5 boss defeat unlocks existing progression",
+    "no uncaught JavaScript errors"
+  ],
+  "errors": [],
+  "scope": "Chromium inlined local assets, real start and R key; deterministic test-only state hooks for combat and simulation. No full manual playthrough, touch device or live service worker test."
+}

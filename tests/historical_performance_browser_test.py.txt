@@ -1,0 +1,56 @@
+"""Real Chromium regression for graphics modes; injected hooks are test-only.
+Inlined assets avoid the sandbox navigation restriction.
+"""
+from pathlib import Path
+import os, json, mimetypes, time, re, base64
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1]
+HOOKS='''window.perfQA={state,player,PERF,selectQuality,applyQuality,monitorPerformance,simulationClock,generateWorld,resetPlayer,update,rebuildEnemyIndex,cancelLoop,scheduleLoop,show,hide,UI,updatePointer,draw,stage(){cancelLoop();for(const el of UI.overlays)el.classList.remove('show');state.started=true;state.paused=false;state.level=0;generateWorld(0);resetPlayer(false);state.enemies=[];rebuildEnemyIndex();},snapshot(){return {width:canvas.width,height:canvas.height,mode:PERF.mode,viewport:[W,H],limits:[PERF.maxProjectiles,PERF.maxLoot,PERF.simulationRange],transform:ctx.getTransform().a,background:backdropMode,physics:simulationClock.step};},slow(){qualityPreference='auto';for(let i=0;i<36;i++)monitorPerformance(1,.09,performance.now()+3000);},measureStart(){cancelLoop();state.lastTs=0;state.lastFrameTs=0;simulationClock.reset();window.frames=[];window.measureStart=performance.now();window.initialGameTime=state.gameTime;const original=draw;window.originalDraw=original;draw=function(){const t=performance.now();original();window.frames.push({time:t,cost:performance.now()-t});};scheduleLoop();},measureEnd(){cancelLoop();draw=window.originalDraw;const f=window.frames;return {frames:f.length,wallMs:performance.now()-window.measureStart,simSeconds:state.gameTime-window.initialGameTime,drawMedianMs:f.map(a=>a.cost).sort((a,b)=>a-b)[Math.floor(f.length/2)],mode:PERF.mode};}};'''
+checks=[];errors=[];measurements=[]
+def ok(v,label):
+    assert v,label
+    checks.append(label);print('PASS:',label,flush=True)
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--mute-audio'])
+    ctx=browser.new_context(viewport={'width':1000,'height':800},service_workers='block')
+    page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+    def bundle(mode):
+        html=(ROOT/'index.html').read_text()
+        html=re.sub(r'<link rel="stylesheet" href="([^"]+)"[^>]*>',lambda m:'<style>'+(ROOT/m[1].split('?')[0]).read_text()+'</style>',html)
+        def script(m):
+            name=m[1].split('?')[0];code=(ROOT/name).read_text()
+            if name=='game.js':
+                code=code.replace("new URLSearchParams(location.search).get('quality')",json.dumps(mode)).rsplit('})();',1)[0]+HOOKS+'\n})();'
+            return '<script>'+code.replace('</script','<\\/script')+'</script>'
+        html=re.sub(r'<script src="([^"]+)"[^>]*></script>',script,html)
+        html=html.replace('<head>','<head><script>Object.defineProperty(window,"localStorage",{value:{values:{},getItem(k){return this.values[k]||null},setItem(k,v){this.values[k]=v},removeItem(k){delete this.values[k]}}});</script>')
+        for asset in (ROOT/'assets').iterdir():
+            if 'assets/'+asset.name not in html:continue
+            uri='data:'+mimetypes.guess_type(asset.name)[0]+';base64,'+base64.b64encode(asset.read_bytes()).decode()
+            html=re.sub(re.escape('assets/'+asset.name)+r'(?:\?v=[a-zA-Z0-9]+)?',lambda m:uri,html)
+        return html
+    page.set_content(bundle('high'),wait_until='domcontentloaded');page.wait_for_function('!!window.perfQA')
+    select=page.locator('#startScreen [data-quality-select]');original=page.evaluate('perfQA.snapshot()')
+    ok(original['width']==1280 and original['height']==720 and original['mode']=='standard','standard initial canvas resolution')
+    for mode,w,h,scale in [('low',960,540,.75),('eco',640,360,.5),('standard',1280,720,1)]:
+        select.select_option(mode);d=page.evaluate('perfQA.snapshot()');ok(d['width']==w and d['height']==h and d['transform']==scale,mode+' backing canvas and transform');ok(d['viewport']==original['viewport'] and d['limits']==original['limits'] and d['physics']==original['physics'],mode+' identical logical viewport, combat caps and physics step')
+    ok(page.evaluate('perfQA.snapshot().background==="still"'),'setup uses still image')
+    page.locator('#teamName').fill('Performance QA');page.locator('#startBtn').click();page.locator('#introBtn').click();page.wait_for_function('perfQA.snapshot().background==="animated" && document.querySelector("#worldBackdrop").complete');ok(True,'standard animation loads during gameplay')
+    page.keyboard.press('h');page.wait_for_function('perfQA.snapshot().background==="still"');ok(True,'pause replaces animated background with still')
+    page.locator('#helpOverlay [data-quality-select]').select_option('eco');page.locator('#helpClose').click();page.wait_for_function('!perfQA.state.paused');ok(page.evaluate('perfQA.snapshot().mode==="eco" && perfQA.snapshot().background==="still"'),'live quality switch survives pause and uses still during gameplay')
+    page.evaluate('perfQA.cancelLoop()');page.mouse.move(500,400);ok(page.evaluate('Math.abs(perfQA.state.mouse.x-640)<1 && Math.abs(perfQA.state.mouse.y-360)<1'),'pointer center maps to same logical position with letterboxing')
+    # Same physics path in each mode: explicitly execute 60 fixed steps, no live loop.
+    coords=page.evaluate('''()=>['standard','low','eco'].map(mode=>{const q=perfQA;q.stage();q.applyQuality(mode);q.state.keys.d=true;for(let i=0;i<60;i++)q.update(1/60);q.state.keys.d=false;return [q.player.x,q.player.y,q.player.vx,q.player.vy];})''');ok(coords[0]==coords[1]==coords[2],'same 60-step movement in all three modes')
+    page.evaluate('perfQA.applyQuality("standard");perfQA.slow()');ok(page.evaluate('perfQA.snapshot().mode==="low" && perfQA.snapshot().width===960'),'sustained missed frame deadlines trigger Auto downgrade even with low measured JS cost')
+    page.evaluate('perfQA.slow()');ok(page.evaluate('perfQA.snapshot().mode==="eco" && perfQA.snapshot().width===640'),'second sustained slowdown triggers Eco')
+    page.evaluate('perfQA.selectQuality("standard");perfQA.slow();perfQA.selectQuality("eco")');ok(page.evaluate('localStorage.getItem("bitbound_graphics_v1")==="eco"'),'selected profile persisted')
+    # Illustrative CPU-throttled renderer sample; results are machine-dependent and not a pass/fail FPS promise.
+    cdp=ctx.new_cdp_session(page);cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})
+    for mode in ['standard','low','eco']:
+        page.evaluate('mode=>{perfQA.stage();perfQA.selectQuality(mode);perfQA.measureStart();}',mode)
+        page.wait_for_timeout(3500);result=page.evaluate('perfQA.measureEnd()');result['sampleFps']=round(result['frames']/(result['wallMs']/1000),1);measurements.append(result);print('SAMPLE',mode,result,flush=True)
+    cdp.send('Emulation.setCPUThrottlingRate',{'rate':1})
+    ok(not errors,'no uncaught JavaScript errors')
+    browser.close()
+(ROOT/'tests/performance_browser_results.json').write_text(json.dumps({'checks':checks,'errors':errors,'samples':measurements,'scope':'Headless Chromium, inlined local assets, 4x CPU throttling, 3.5-second idle-spawn samples; not a GPU, real hardware, network, or full playthrough benchmark.'},indent=2)+'\n')

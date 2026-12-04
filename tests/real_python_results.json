@@ -1,0 +1,34 @@
+{
+  "assertions": 22,
+  "checks": [
+    "q27: PDF answer guide passes all 8 topic-specific checks",
+    "q28: PDF answer guide passes all 13 topic-specific checks",
+    "q29: PDF answer guide passes all 14 topic-specific checks",
+    "q30: PDF answer guide passes all 15 topic-specific checks",
+    "q27: valid alternative Python implementation passes",
+    "q28: valid alternative Python implementation passes",
+    "q29: valid alternative Python implementation passes",
+    "q30: valid alternative Python implementation passes",
+    "q27: sample-specific answer is rejected",
+    "q27: correct iterative factorial is rejected because Q27 requests recursion",
+    "q28: fixed sample sum fails changed tuples",
+    "q28: hard-coded sample outputs fail changed tuples",
+    "q28: correct values without slice syntax fail the slice requirement",
+    "q28: tuple mutation or replacement is rejected",
+    "q29: fixed set outputs fail varied lists",
+    "q30: unsafe missing-key lookup is rejected",
+    "q30: deletion without the required pop() is rejected",
+    "Q27 RUN SAMPLE evaluates the entered integer",
+    "Q27 RUN SAMPLE rejects negative inputs",
+    "RUN FILE passes optional stdin to input()",
+    "RUN FILE executes a normal Python script",
+    "execution budget stops an infinite loop"
+  ],
+  "taskCheckCounts": {
+    "q27": 8,
+    "q28": 13,
+    "q29": 14,
+    "q30": 15
+  },
+  "scope": "Exact embedded Python grader on native CPython; Pyodide integration tested separately where available."
+}

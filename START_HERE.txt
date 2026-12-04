@@ -1,0 +1,8 @@
+BITBOUND — TREES BST AVL EXPEDITION
+
+Extract all files. Double-click START_GAME.bat (Windows), or run python launch_game.py.
+Answer 30 multiple-choice questions across five worlds. Four shrines per world, then the terminal and guardian. No coding required.
+Teacher answer key: Ctrl+Shift+9; source PDF includes instructor answers.
+
+PERFORMANCE: Full graphics and original animated GIF are always enabled. No automatic visual quality reductions.
+For hosted offline use, choose PREPARE FULL OFFLINE CACHE before starting a quiz. The local extracted game already includes the files.
